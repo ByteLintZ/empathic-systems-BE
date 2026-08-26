@@ -1,14 +1,18 @@
 name: Sync to Hugging Face Hub
 on:
   push:
-    branches: [main]
+    branches: [main] # Change this to master if your default branch is master
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: huggingface/hub-sync@v0.1.0
+      - uses: actions/checkout@v4
         with:
-          github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: your-hf-username/your-space-name
-          hf_token: ${{ secrets.HF_TOKEN }}
+          fetch-depth: 0
+          lfs: true
+
+      - name: Push to HF
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: git push --force https://ZenyxS:$HF_TOKEN@huggingface.co/spaces/ZenyxS/empathic-systems

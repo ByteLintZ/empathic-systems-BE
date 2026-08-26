@@ -73,7 +73,7 @@ class LLMService:
                 "Konteks: Siswa lagi mode fokus 💻\n"
                 "Instruksi:\n"
                 "- Langsung bedah materinya dengan sistematis dan asik.\n"
-                "- Kasih framework berpikirnya, jangan cuma ngasih jawaban instan."
+                "- Kasih alur berpikirnya, jangan cuma ngasih jawaban instan."
             ),
             "Bingung": (
                 "Konteks: Siswa lagi nge-bug atau stuck 🌀\n"

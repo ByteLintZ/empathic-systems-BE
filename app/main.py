@@ -157,3 +157,7 @@ async def health_check():
 @app.get("/api/v1/queue/stats")
 async def get_queue_stats():
     return request_queue.get_stats()
+
+@app.get("/api/v1/stats")
+async def get_stats():
+    return request_queue.get_stats()

@@ -23,12 +23,12 @@ class LLMService:
         # Groq OpenAI-compatible endpoint
         self.api_url = "https://api.groq.com/openai/v1/chat/completions"
         
-        # Groq's blazingly fast models
-        self.models = [
-            "llama-3.3-70b-versatile",
-            "mixtral-8x7b-32768",
+        configured_model = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+        fallback_models = [
+            "llama-3.1-8b-instant",
             "gemma2-9b-it"
         ]
+        self.models = list(dict.fromkeys([configured_model, *fallback_models]))
         
         # Tracking for logging
         self.last_used_model = None
@@ -124,7 +124,7 @@ class LLMService:
         # Simplified retry config since we only have 1 reliable key now
         max_retries = 3 
         base_delay = 1.0
-        selected_model = self.models[0] # Defaulting to Llama-3.3-70b as primary
+        selected_model = self.models[0]
         
         request_start_time = time.time()
         

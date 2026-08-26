@@ -14,7 +14,7 @@ This repository contains the backend infrastructure powering [EduChat Live Demo]
 ## 🎯 Key Features
 
 - **Real-time Emotion Classification**: Integrates IndoBERT via Hugging Face 	ransformers to analyze user inputs and classify emotions (e.g., Happy, Sad, Frustrated, Angry) before response generation.
-- **Blazingly Fast LLM Integration**: Powered by the [Groq API](https://groq.com/) (Llama-3.3-70b-versatile) for ultra-low latency inference.
+- **Blazingly Fast LLM Integration**: Powered by the [Groq API](https://groq.com/), with the model configurable through `GROQ_MODEL`.
 - **Intelligent Rate Limiting**: Token/quota-based request limiting to prevent abuse and manage API loads effectively.
 - **Robust Telemetry & Logging**: Structured logging system tracking latency, token usage, and AI response statistics.
 - **Clean Architecture**: Highly modular, maintainable structure utilizing FastAPI best practices (
@@ -53,7 +53,7 @@ Copy the template environment file:
 `ash
 cp .env.example .env
 `
-Ensure you populate the GROQ_API_KEY inside .env.
+Ensure you populate `GROQ_API_KEY` inside `.env`. Set `GROQ_MODEL` when you need to use a different model available to your Groq account.
 
 ### 4. Run the Server
 `ash

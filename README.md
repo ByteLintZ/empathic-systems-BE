@@ -1,7 +1,7 @@
 ﻿# Empathic Systems — Backend API 🧠🤖
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.104.1-009688?style=for-the-badge&logo=fastapi)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-Transformers-yellow?style=for-the-badge&logo=huggingface)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
@@ -14,7 +14,7 @@ This repository contains the backend infrastructure powering [EduChat Live Demo]
 ## 🎯 Key Features
 
 - **Real-time Emotion Classification**: Integrates IndoBERT via Hugging Face Transformers to analyze user inputs and classify emotions (e.g., Happy, Sad, Frustrated, Angry) before response generation.
-- **Blazingly Fast LLM Integration**: Powered by the [Groq API](https://groq.com/) (Llama-3.3-70b-versatile) for ultra-low latency inference.
+- **Blazingly Fast LLM Integration**: Powered by the [Groq API](https://groq.com/) (`llama-3.1-8b-instant` with automatic fallback to `llama-3.3-70b-versatile`) for ultra-low latency inference.
 - **Intelligent Rate Limiting**: Token/quota-based request limiting to prevent abuse and manage API loads effectively.
 - **Robust Telemetry & Logging**: Structured logging system tracking latency, token usage, and AI response statistics.
 - **Clean Architecture**: Highly modular, maintainable structure utilizing FastAPI best practices (routes, services, models, utils).
@@ -58,7 +58,7 @@ Ensure you populate the GROQ_API_KEY inside .env.
 ```bash
 python run.py
 ```
-The server will start at [http://0.0.0.0:8000](http://0.0.0.0:8000) or http://localhost:7860.
+The server starts on `http://localhost:7860` by default (configurable via `HOST` and `PORT` in `.env`).
 Interactive API documentation (Swagger UI) is auto-generated and accessible at http://localhost:7860/docs.
 
 ---

@@ -1,53 +1,60 @@
 import asyncio
 import logging
-from typing import Callable, Any
+import os
 from datetime import datetime
+from typing import Any, Callable
+
+
+def _parse_max_concurrent() -> int:
+    try:
+        return max(1, int(os.getenv("MAX_CONCURRENT_REQUESTS", "50")))
+    except ValueError:
+        return 50
+
 
 class SimpleStatsTracker:
     """
-    Simple statistics tracker with MINIMAL rate limiting to avoid OpenRouter 429s.
-    Just enough throttling to prevent rate limits, but much faster than before.
+    Lightweight concurrency limiter and request statistics tracker for Groq API calls.
     """
-    
-    def __init__(self):
+
+    def __init__(self, max_concurrent: int | None = None):
+        self.max_concurrent = max_concurrent or _parse_max_concurrent()
         self.total_requests = 0
         self.failed_requests = 0
         self._lock = asyncio.Lock()
-        # Very gentle rate limiting - just enough to avoid 429s
-        self._semaphore = asyncio.Semaphore(50)  # Max 50 concurrent - more than enough for 36 users
-        
-        logging.info("SimpleStatsTracker initialized - MINIMAL throttling to avoid rate limits")
-    
+        self._semaphore = asyncio.Semaphore(self.max_concurrent)
+
+        logging.info(
+            f"SimpleStatsTracker initialized (max {self.max_concurrent} concurrent Groq requests)"
+        )
+
     async def add_request(self, request_func: Callable, *args, **kwargs) -> Any:
-        """
-        Execute with minimal rate limiting - just enough to avoid OpenRouter 429s.
-        Much faster than the old queue, but prevents API abuse.
-        """
-        async with self._semaphore:  # Limit to 50 concurrent
+        """Execute an async request under the concurrency semaphore and track outcomes."""
+        async with self._semaphore:
             async with self._lock:
                 self.total_requests += 1
-            
+
             try:
-                # Execute with minimal throttling
-                result = await request_func(*args, **kwargs)
-                return result
-                
+                return await request_func(*args, **kwargs)
             except Exception as e:
                 async with self._lock:
                     self.failed_requests += 1
                 logging.error(f"Request failed: {e}")
                 raise
-    
+
     def get_stats(self) -> dict:
-        """Get basic statistics - no queue info since there's no queue!"""
+        """Return request throughput and success metrics."""
         return {
-            "mode": "minimal_throttling",
+            "mode": "concurrency_limited",
+            "max_concurrent": self.max_concurrent,
             "total_requests": self.total_requests,
             "failed_requests": self.failed_requests,
-            "success_rate": (self.total_requests - self.failed_requests) / max(self.total_requests, 1) * 100,
-            "message": "Minimal throttling - 50 concurrent max to avoid OpenRouter 429s",
-            "timestamp": datetime.now().isoformat()
+            "success_rate": (self.total_requests - self.failed_requests)
+            / max(self.total_requests, 1)
+            * 100,
+            "timestamp": datetime.now().isoformat(),
         }
 
-# Global "queue" instance - but it's really just a stats tracker now!
+
+# Global instance
 request_queue = SimpleStatsTracker()

@@ -1,22 +1,18 @@
-from pydantic import BaseModel
-from typing import Optional, List
 from datetime import datetime
+from typing import Dict, List, Optional
 import uuid
 
+from pydantic import BaseModel, Field
+
+
 class ChatMessage(BaseModel):
-    id: str = None
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     content: str
-    timestamp: datetime = None
+    timestamp: datetime = Field(default_factory=datetime.now)
     sender: str  # 'user' or 'assistant'
     emotion: Optional[str] = None
     emotion_confidence: Optional[float] = None
-    
-    def __init__(self, **data):
-        if data.get('id') is None:
-            data['id'] = str(uuid.uuid4())
-        if data.get('timestamp') is None:
-            data['timestamp'] = datetime.now()
-        super().__init__(**data)
+
 
 class ChatResponse(BaseModel):
     id: str
@@ -25,16 +21,18 @@ class ChatResponse(BaseModel):
     emotion_confidence: float
     timestamp: datetime
 
+
 class Conversation(BaseModel):
     id: str
-    user_id: str  # New field for per-user isolation
+    user_id: str
     title: str
     created_at: datetime
     updated_at: datetime
-    messages: List[ChatMessage] = []
-    subject: Optional[str] = None  # Educational subject
-    study_level: Optional[str] = None  # Elementary, Middle, High School, etc.
-    
+    messages: List[ChatMessage] = Field(default_factory=list)
+    subject: Optional[str] = None
+    study_level: Optional[str] = None
+
+
 class ConversationSummary(BaseModel):
     id: str
     title: str
@@ -45,22 +43,22 @@ class ConversationSummary(BaseModel):
     subject: Optional[str] = None
     dominant_emotion: Optional[str] = None
 
+
 class CreateConversationRequest(BaseModel):
-    title: Optional[str] = "Percakapan Baru"
+    title: Optional[str] = "💭 Percakapan Baru"
     subject: Optional[str] = None
     study_level: Optional[str] = None
 
+
 class UpdateConversationRequest(BaseModel):
-    title: str
+    title: str = Field(..., min_length=1, max_length=200)
+
 
 class EmotionResult(BaseModel):
     emotion: str
     confidence: float
-    all_probabilities: dict = {}
+    all_probabilities: Dict[str, float] = Field(default_factory=dict)
 
-class LegacyMessage(BaseModel):
-    message: str
-    timestamp: Optional[datetime] = None
 
 class MessageRequest(BaseModel):
-    content: str
+    content: str = Field(..., min_length=1, max_length=4000)

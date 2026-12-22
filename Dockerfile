@@ -20,8 +20,10 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy application code
 COPY . .
 
-# Create runtime directories
-RUN mkdir -p logs data/conversations
+# Create writable runtime directories and HF cache path (Hugging Face Spaces runs as non-root UID 1000)
+ENV HF_HOME=/tmp/huggingface
+RUN mkdir -p logs data/conversations /tmp/huggingface && \
+    chmod -R 777 logs data /tmp/huggingface
 
 # Add health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

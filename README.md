@@ -1,4 +1,14 @@
-﻿# Empathic Systems — Backend API 🧠🤖
+---
+title: Empathic Systems
+emoji: 🧠
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
+# Empathic Systems — Backend API 🧠🤖
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi)

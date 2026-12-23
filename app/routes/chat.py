@@ -149,6 +149,7 @@ async def send_message(conversation_id: str, request: Request, message: MessageR
                 context_messages=context_messages,
                 conversation_subject=conversation.subject,
                 conversation_study_level=conversation.study_level,
+                all_probs=all_probs,
             )
             llm_model_used = getattr(llm_service, "last_used_model", None) or "unknown"
             return result

@@ -166,30 +166,60 @@ class TestLLMServiceFallback(unittest.TestCase):
     def test_system_prompt_science_guardrails_and_confidence_calibration(self):
         service = LLMService()
 
-        # First-turn with no context should explicitly warn against inventing topics
+        # First-turn with no context should include strict scaffolding, brevity budget, and contrastive examples
         prompt_no_ctx = service.get_educational_system_prompt(
-            "Netral", study_level="SMA", confidence=0.9, has_prior_context=False
+            "Netral", study_level="SMA", confidence=0.35, has_prior_context=False
         )
         self.assertNotIn("Tech Lead", prompt_no_ctx)
+        self.assertNotIn("1000 token", prompt_no_ctx)
         self.assertIn("TIDAK (ini pesan pertama)", prompt_no_ctx)
-        self.assertIn("JANGAN PERNAH menebak", prompt_no_ctx)
-        self.assertIn("Cognitive Load", prompt_no_ctx)
+        self.assertIn("DIAGNOSE BEFORE EXPLAINING", prompt_no_ctx)
+        self.assertIn("MISCONCEPTION-FIRST", prompt_no_ctx)
+        self.assertIn("<contrastive_examples>", prompt_no_ctx)
         self.assertIn("SMA", prompt_no_ctx)
 
-        # Low-confidence emotion classification should fall back to neutral to avoid affective misfire
-        prompt_low_conf = service.get_educational_system_prompt(
-            "Marah", confidence=0.41, has_prior_context=True
+        # Flat 5-class softmax with clear winner (e.g. Bingung 34% vs runner-up 22%) must preserve Bingung!
+        flat_clear = {
+            "Bingung": 0.34,
+            "Netral": 0.22,
+            "Frustrasi": 0.18,
+            "Senang": 0.14,
+            "Marah": 0.12,
+        }
+        prompt_bingung_34 = service.get_educational_system_prompt(
+            "Bingung", confidence=0.34, has_prior_context=True, all_probs=flat_clear
         )
-        self.assertIn("RENDAH", prompt_low_conf)
-        self.assertIn("State: Netral", prompt_low_conf)
-        self.assertNotIn("State: Marah", prompt_low_conf)
+        self.assertIn("TINGGI", prompt_bingung_34)
+        self.assertIn("State: Bingung", prompt_bingung_34)
 
-        # High-confidence Frustrasi should trigger affective regulation strategy
-        prompt_high_conf = service.get_educational_system_prompt(
-            "Frustrasi", confidence=0.89, has_prior_context=True
+        # Moderate margin (e.g. Bingung 33% vs runner-up 26%) must still keep Bingung (SEDANG), never drop to Netral!
+        flat_moderate = {
+            "Bingung": 0.33,
+            "Netral": 0.26,
+            "Frustrasi": 0.17,
+            "Senang": 0.13,
+            "Marah": 0.11,
+        }
+        prompt_bingung_33 = service.get_educational_system_prompt(
+            "Bingung", confidence=0.33, has_prior_context=True, all_probs=flat_moderate
         )
-        self.assertIn("TINGGI", prompt_high_conf)
-        self.assertIn("State: Frustrasi", prompt_high_conf)
+        self.assertIn("SEDANG", prompt_bingung_33)
+        self.assertIn("State: Bingung", prompt_bingung_33)
+
+        # Near-tie uniform noise (21% vs 20%) should safely fall back to Netral to avoid affective misfire
+        flat_tie = {
+            "Marah": 0.21,
+            "Netral": 0.20,
+            "Bingung": 0.20,
+            "Senang": 0.20,
+            "Frustrasi": 0.19,
+        }
+        prompt_tie = service.get_educational_system_prompt(
+            "Marah", confidence=0.21, has_prior_context=True, all_probs=flat_tie
+        )
+        self.assertIn("RENDAH", prompt_tie)
+        self.assertIn("State: Netral", prompt_tie)
+        self.assertNotIn("State: Marah", prompt_tie)
 
         # Default response enhancement should not inject robotic emotion announcement footer
         enhanced = service._enhance_educational_response("Jawaban natural", "Bingung", 0.95)

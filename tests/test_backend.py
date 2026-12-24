@@ -297,11 +297,18 @@ class TestAPIEndpoints(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(create_resp.status_code, 200)
         conv_id = create_resp.json()["id"]
 
+        full_probs = {
+            "Bingung": 0.43,
+            "Netral": 0.24,
+            "Frustrasi": 0.15,
+            "Senang": 0.12,
+            "Marah": 0.06,
+        }
         with (
             patch.object(
                 self.chat_module.emotion_classifier,
                 "classify_emotion_async",
-                new=AsyncMock(return_value=("Bingung", 0.91, {"Bingung": 0.91, "Netral": 0.09})),
+                new=AsyncMock(return_value=("Bingung", 0.43, full_probs)),
             ),
             patch.object(
                 self.chat_module.llm_service,
@@ -318,8 +325,20 @@ class TestAPIEndpoints(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(msg_resp.status_code, 200)
             data = msg_resp.json()
             self.assertEqual(data["emotion"], "Bingung")
+            self.assertEqual(data["emotion_scores"], full_probs)
             self.assertIn("debug", data["content"])
             mock_log.assert_called_once()
+
+        # Verify emotion_scores is persisted and returned on GET /conversations/{id}
+        conv_resp = await self.client.get(
+            f"/api/v1/conversations/{conv_id}",
+            headers=headers,
+        )
+        self.assertEqual(conv_resp.status_code, 200)
+        conv_data = conv_resp.json()
+        assistant_msgs = [m for m in conv_data["messages"] if m["sender"] == "assistant"]
+        self.assertEqual(len(assistant_msgs), 1)
+        self.assertEqual(assistant_msgs[0]["emotion_scores"], full_probs)
 
         # Verify path traversal over HTTP returns 404
         traversal_resp = await self.client.get(

@@ -12,6 +12,7 @@ class ChatMessage(BaseModel):
     sender: str  # 'user' or 'assistant'
     emotion: Optional[str] = None
     emotion_confidence: Optional[float] = None
+    emotion_scores: Optional[Dict[str, float]] = None
 
 
 class ChatResponse(BaseModel):
@@ -19,6 +20,7 @@ class ChatResponse(BaseModel):
     content: str
     emotion: str
     emotion_confidence: float
+    emotion_scores: Dict[str, float] = Field(default_factory=dict)
     timestamp: datetime
 
 

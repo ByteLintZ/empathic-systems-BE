@@ -167,11 +167,18 @@ async def send_message(conversation_id: str, request: Request, message: MessageR
 
         llm_time_ms = (time.time() - llm_start_time) * 1000
 
+        emotion_scores = (
+            {label: round(float(score), 6) for label, score in all_probs.items()}
+            if isinstance(all_probs, dict) and all_probs
+            else {}
+        )
+
         ai_message = ChatMessage(
             content=ai_content,
             sender="assistant",
             emotion=emotion,
             emotion_confidence=confidence,
+            emotion_scores=emotion_scores or None,
         )
 
         conversation_service.add_message_to_conversation(
@@ -219,6 +226,7 @@ async def send_message(conversation_id: str, request: Request, message: MessageR
             content=ai_content,
             emotion=emotion,
             emotion_confidence=confidence,
+            emotion_scores=emotion_scores,
             timestamp=ai_message.timestamp,
         )
     except HTTPException:
